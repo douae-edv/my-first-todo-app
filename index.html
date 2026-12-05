@@ -1,4 +1,4 @@
-Jo
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -43,6 +43,20 @@ Jo
             margin-bottom: 30px;
         }
 
+        #todayDate {
+            text-align: center;
+            color: #7b879c;
+            font-size: 14px;
+        }
+
+        #greeting {
+            text-align: center;
+            color: #3157a4;
+            font-weight: bold;
+            font-size: 17px;
+            margin-bottom: 25px;
+        }
+
         .input-area {
             display: flex;
             gap: 10px;
@@ -61,6 +75,7 @@ Jo
 
         input[type="text"]:focus {
             border-color: #5278c5;
+            box-shadow: 0 0 0 3px rgba(82, 120, 197, 0.1);
         }
 
         button {
@@ -183,12 +198,12 @@ Jo
         <h1>Meine Aufgaben</h1>
 
         <p class="subtitle">
-    Organisiere deinen Tag und erreiche deine Ziele.
-</p>
+            Organisiere deinen Tag und erreiche deine Ziele.
+        </p>
 
-<p id="todayDate" style="text-align:center; color:#7b879c;"></p>
+        <p id="todayDate"></p>
 
-<p id="greeting" style="text-align:center; color:#3157a4; font-weight:bold;"></p>
+        <p id="greeting"></p>
 
         <div class="input-area">
             <input
@@ -229,36 +244,38 @@ Jo
     </div>
 
     <script>
+
         let tasks = JSON.parse(
             localStorage.getItem("tasks")
         ) || [];
 
         let currentFilter = "all";
 
-       function showDateAndGreeting() {
-    const now = new Date();
-    const hour = now.getHours();
+        function showDateAndGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
 
-    const dateText = now.toLocaleDateString("de-DE", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    });
+            const dateText = now.toLocaleDateString("de-DE", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
 
-    let greeting;
+            let greeting;
 
-    if (hour < 12) {
-        greeting = "Guten Morgen! ☀️";
-    } else if (hour < 18) {
-        greeting = "Guten Tag! 🌤️";
-    } else {
-        greeting = "Guten Abend! 🌙";
-    }
+            if (hour < 12) {
+                greeting = "Guten Morgen! ☀️";
+            } else if (hour < 18) {
+                greeting = "Guten Tag! 🌤️";
+            } else {
+                greeting = "Guten Abend! 🌙";
+            }
 
-    document.getElementById("todayDate").textContent = dateText;
-    document.getElementById("greeting").textContent = greeting;
-}
+            document.getElementById("todayDate").textContent = dateText;
+            document.getElementById("greeting").textContent = greeting;
+        }
+
         function saveTasks() {
             localStorage.setItem(
                 "tasks",
@@ -290,7 +307,8 @@ Jo
 
             saveTasks();
             renderTasks();
-            showDateAndGreeting();
+        }
+
         function toggleTask(index) {
             tasks[index].completed =
                 !tasks[index].completed;
@@ -389,6 +407,8 @@ Jo
             });
 
         renderTasks();
+        showDateAndGreeting();
+
     </script>
 
 </body>

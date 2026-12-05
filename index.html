@@ -235,6 +235,30 @@ Jo
 
         let currentFilter = "all";
 
+       function showDateAndGreeting() {
+    const now = new Date();
+    const hour = now.getHours();
+
+    const dateText = now.toLocaleDateString("de-DE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    let greeting;
+
+    if (hour < 12) {
+        greeting = "Guten Morgen! ☀️";
+    } else if (hour < 18) {
+        greeting = "Guten Tag! 🌤️";
+    } else {
+        greeting = "Guten Abend! 🌙";
+    }
+
+    document.getElementById("todayDate").textContent = dateText;
+    document.getElementById("greeting").textContent = greeting;
+}
         function saveTasks() {
             localStorage.setItem(
                 "tasks",
@@ -266,8 +290,7 @@ Jo
 
             saveTasks();
             renderTasks();
-        }
-
+            showDateAndGreeting();
         function toggleTask(index) {
             tasks[index].completed =
                 !tasks[index].completed;

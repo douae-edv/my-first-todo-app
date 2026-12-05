@@ -1,16 +1,207 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My To-Do App</title>
+    <title>Mein Aufgabenmanager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            margin: 0;
+            padding: 30px 15px;
+            color: #26334a;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            text-align: center;
+            color: #3157a4;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #68758b;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin-top: 25px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #ccd3df;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            background: #3157a4;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #24427f;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 22px;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f3f5fa;
+            border-radius: 8px;
+        }
+
+        li span {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        li.done span {
+            text-decoration: line-through;
+            color: #8993a3;
+        }
+
+        .delete {
+            background: #d94b4b;
+        }
+
+        .delete:hover {
+            background: #b93636;
+        }
+
+        #counter {
+            color: #68758b;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 420px) {
+            .input-area {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
+
 <body>
+    <main class="container">
+        <h1>Mein Aufgabenmanager</h1>
+        <p class="subtitle">Organisiere deinen Alltag ganz einfach.</p>
 
-    <h1>My To-Do App</h1>
+        <div class="input-area">
+            <input id="taskInput" type="text"
+                   placeholder="Neue Aufgabe eingeben...">
+            <button onclick="addTask()">Hinzufügen</button>
+        </div>
 
-    <p>Welcome to my first web development project!</p>
+        <ul id="taskList"></ul>
 
+        <p id="counter">0 Aufgaben</p>
+    </main>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+            const text = input.value.trim();
+
+            if (text === "") {
+                alert("Bitte gib eine Aufgabe ein.");
+                return;
+            }
+
+            tasks.push({
+                text: text,
+                completed: false
+            });
+
+            input.value = "";
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const item = document.createElement("li");
+
+                if (task.completed) {
+                    item.classList.add("done");
+                }
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.completed;
+                checkbox.addEventListener("change", () => toggleTask(index));
+
+                const span = document.createElement("span");
+                span.textContent = task.text;
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Löschen";
+                deleteButton.className = "delete";
+                deleteButton.addEventListener("click", () => deleteTask(index));
+
+                item.append(checkbox, span, deleteButton);
+                list.appendChild(item);
+            });
+
+            const completed = tasks.filter(task => task.completed).length;
+            document.getElementById("counter").textContent =
+                tasks.length + " Aufgaben · " + completed + " erledigt";
+        }
+
+        renderTasks();
+    </script>
 </body>
 </html>

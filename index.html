@@ -6,9 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mein Aufgabenmanager</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -19,7 +17,7 @@
         }
 
         .container {
-            max-width: 600px;
+            max-width: 620px;
             margin: 40px auto;
             background: white;
             padding: 28px;
@@ -43,7 +41,7 @@
             margin-top: 25px;
         }
 
-        input {
+        input[type="text"] {
             flex: 1;
             min-width: 0;
             padding: 13px;
@@ -59,11 +57,27 @@
             background: #3157a4;
             color: white;
             cursor: pointer;
-            font-size: 15px;
+            font-size: 14px;
         }
 
-        button:hover {
-            background: #24427f;
+        button:hover { background: #24427f; }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .filters button {
+            background: #e8edf7;
+            color: #3157a4;
+        }
+
+        .filters button.active {
+            background: #3157a4;
+            color: white;
         }
 
         ul {
@@ -92,13 +106,8 @@
             color: #8993a3;
         }
 
-        .delete {
-            background: #d94b4b;
-        }
-
-        .delete:hover {
-            background: #b93636;
-        }
+        .delete { background: #d94b4b; }
+        .delete:hover { background: #b93636; }
 
         #counter {
             color: #68758b;
@@ -106,10 +115,14 @@
             margin-top: 20px;
         }
 
+        #emptyMessage {
+            text-align: center;
+            color: #8993a3;
+            padding: 15px;
+        }
+
         @media (max-width: 420px) {
-            .input-area {
-                flex-direction: column;
-            }
+            .input-area { flex-direction: column; }
         }
     </style>
 </head>
@@ -125,13 +138,20 @@
             <button onclick="addTask()">Hinzufügen</button>
         </div>
 
-        <ul id="taskList"></ul>
+        <div class="filters">
+            <button class="active" onclick="setFilter('all', this)">Alle</button>
+            <button onclick="setFilter('open', this)">Offen</button>
+            <button onclick="setFilter('done', this)">Erledigt</button>
+        </div>
 
-        <p id="counter">0 Aufgaben</p>
+        <ul id="taskList"></ul>
+        <p id="emptyMessage" hidden>Keine Aufgaben vorhanden.</p>
+        <p id="counter"></p>
     </main>
 
     <script>
         let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        let currentFilter = "all";
 
         function saveTasks() {
             localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -146,11 +166,7 @@
                 return;
             }
 
-            tasks.push({
-                text: text,
-                completed: false
-            });
-
+            tasks.push({ text: text, completed: false });
             input.value = "";
             saveTasks();
             renderTasks();
@@ -168,21 +184,41 @@
             renderTasks();
         }
 
+        function setFilter(filter, button) {
+            currentFilter = filter;
+
+            document.querySelectorAll(".filters button")
+                .forEach(btn => btn.classList.remove("active"));
+
+            button.classList.add("active");
+            renderTasks();
+        }
+
         function renderTasks() {
             const list = document.getElementById("taskList");
+            const emptyMessage = document.getElementById("emptyMessage");
+
             list.innerHTML = "";
 
-            tasks.forEach((task, index) => {
+            const filteredTasks = tasks
+                .map((task, index) => ({ ...task, originalIndex: index }))
+                .filter(task => {
+                    if (currentFilter === "open") return !task.completed;
+                    if (currentFilter === "done") return task.completed;
+                    return true;
+                });
+
+            filteredTasks.forEach(task => {
                 const item = document.createElement("li");
 
-                if (task.completed) {
-                    item.classList.add("done");
-                }
+                if (task.completed) item.classList.add("done");
 
                 const checkbox = document.createElement("input");
                 checkbox.type = "checkbox";
                 checkbox.checked = task.completed;
-                checkbox.addEventListener("change", () => toggleTask(index));
+                checkbox.addEventListener("change", () =>
+                    toggleTask(task.originalIndex)
+                );
 
                 const span = document.createElement("span");
                 span.textContent = task.text;
@@ -190,15 +226,23 @@
                 const deleteButton = document.createElement("button");
                 deleteButton.textContent = "Löschen";
                 deleteButton.className = "delete";
-                deleteButton.addEventListener("click", () => deleteTask(index));
+                deleteButton.addEventListener("click", () =>
+                    deleteTask(task.originalIndex)
+                );
 
                 item.append(checkbox, span, deleteButton);
                 list.appendChild(item);
             });
 
+            emptyMessage.hidden = filteredTasks.length !== 0;
+
             const completed = tasks.filter(task => task.completed).length;
+            const open = tasks.length - completed;
+
             document.getElementById("counter").textContent =
-                tasks.length + " Aufgaben · " + completed + " erledigt";
+                "Gesamt: " + tasks.length +
+                " | Offen: " + open +
+                " | Erledigt: " + completed;
         }
 
         renderTasks();
